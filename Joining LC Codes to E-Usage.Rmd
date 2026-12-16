@@ -231,6 +231,7 @@ assignedLCUnknown <- almaUnknown |>
     grepl('Statistic', Subjects, ignore.case = TRUE) == TRUE ~ 'Q',
     grepl('Teach', Subjects, ignore.case = TRUE) == TRUE ~ 'L',
     grepl('Tech', Subjects, ignore.case = TRUE) == TRUE ~ 'T',
+    grepl('Social Work', Subjects, ignore.case = TRUE) == TRUE ~ 'H',
     
 
     
@@ -486,7 +487,7 @@ joinedDoubleIndex
 
 This may take many minutes (even upwards of multiple hours depending on length) to finish. R will continue to run even if the computer is in sleep mode, but you will not be able to run any other R code (and this may also take up significant RAM).
 
-Note that each step in the process will count as progress, so even if the code breaks or is interrupted, any cleaned up indices will not need to be re-ran.
+Note that each step in the process will count as progress, so even if the code breaks or is interrupted, any cleaned up indices will not need to be re-ran. Run the joinedDoubleIndex block above again before re-starting this section so there won't be any time lost to duplicated work.
 
 ```{r}
  for(i in 1:length(unique(joinedDoubleIndex$index))){
@@ -575,7 +576,7 @@ Make sure this is only run once the above cell returns a 0-row data table.
 ```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\One-Off Usage Analysis\\Adding LC Codes to Usage')
 
-write_xlsx(joined, 'De-Duplicated Joined Titles With Fiscal Year Usage Nov 2026.xlsx')
+write_xlsx(joined, 'De-Duplicated Joined Titles With Fiscal Year Usage Dec 2026.xlsx')
 ```
 
 
@@ -785,6 +786,7 @@ missingTitleLC <- allMissingTitles |>
     Vendor == 'GSP' ~ 'G',
     Vendor == 'PhilDocCenter' ~ 'B',
     Vendor == 'Slack' ~ 'R',
+    Vendor == 'BabelScores' ~ 'M',
     .default = 'Unknown'
   ))
 
@@ -811,6 +813,28 @@ missingTitleLC2 <- missingTitleLC |>
     Title == 'Government and Politics in Tennessee' ~ 'J',
     Title == 'Toxic Plants of North America, Second Edition' ~ 'S',
     Title == 'PLOS Medicine' ~ 'R',
+    Title == 'Debating Reform : Conflicting Perspectives on How to Fix the American Political System' ~ 'J',
+    Title == 'Proceedings of the American Philosophical Society' ~ 'B',
+    Title == 'Journal of Hospital Infection' ~ 'R',
+    Title == 'Women in the Hebrew Bible' ~ 'B',
+    Title == 'Journal of Trauma Nursing' ~ 'R',
+    Title == 'Grove Art Online' ~ 'N',
+    Title == 'Electrochemical Energy Reviews' ~ 'T',
+    Title == 'MarketWatch' ~ 'B',
+    Title == 'Financial Times' ~ 'B',
+    Title == 'Business Wire' ~ 'B',
+    Title == 'Textbook of Pharmacoepidemiology' ~ 'R',
+    Title == 'Baptists in America' ~ 'B',
+    Title == 'God Is Not One: The Eight Rival Religions That Run the World--and Why Their Differences Matter' ~ 'B',
+    Title == 'Mining Science and Technology' ~ 'T',
+    Title == 'Introduction to American Deaf Culture' ~ 'H',
+    Title == 'The Handbook of Adult and Continuing Education' ~ 'L',
+    Title == 'Preschool in Three Cultures' ~ 'L',
+    Title == 'Just Practice: A Social Justice Approach to Social Work' ~ 'H',
+    Title == 'Case Studies in Construction Materials' ~ 'T',
+    Title == "Ortner's Identification of Pathological Conditions in Human Skeletal Remains" ~ 'RB',
+    Title == 'Making Democracy Work: Civic Traditions in Modern Italy' ~ 'JN',
+    
     .default = `Classification Code`
   ))
 ```
@@ -864,6 +888,27 @@ dbWriteTable(con, 'TR_Archive_Usage_by_LC', allTitles, overwrite = TRUE)
 Using the new TR_Archive_Usage_by_LC table, update the PowerBI's Usage by LC Code page. If you need only one-shot information, continue below.
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Get Confirmed Usage by LC Code
 
 
@@ -878,7 +923,8 @@ lcUsage <- allTitles |>
             FY25 = round(sum(FY25), 0),
             FY26 = round(sum(FY26), 0),
             Reporting_Period_Total = round(sum(Reporting_Period_Total), 0)) |>
-  arrange(`Classification Code`)
+  arrange(`Classification Code`) |>
+  mutate(`Classification Top Letter` = ifelse(`Classification Code` != 'Unknown', substr(`Classification Code`, 1, 1), 'Unknown'))
 
 lcUsage
 ```
@@ -920,7 +966,7 @@ If you need to only share an Excel file with this information, use this to save 
 ```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\One-Off Usage Analysis\\Adding LC Codes to Usage') #The data will be saved to this folder again!
 
-write_xlsx(lcLetterUsage, 'Last Five Years Unique Item Requests by LC Code and Fiscal Year.xlsx')
+write_xlsx(lcUsage, 'Last Five Years Unique Item Requests by LC Code and Fiscal Year Subletter.xlsx')
 ```
 
 
